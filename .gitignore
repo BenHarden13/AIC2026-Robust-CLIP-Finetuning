@@ -1,0 +1,41 @@
+# Python & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Competition datasets (never commit raw competition images)
+/data/
+*数据集/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Model weights, caches, and run artifacts (host on Releases or HuggingFace)
+/artifacts/
+/models/
+/teachers/
+/training_assets/
+/outputs/
+/repro-out/
+*.pt
+*.pth
+*.bin
+*.npy
+*.npz
+*.csv
+*.csv.gz
+*.log
+
+# Credentials, secrets, and local IDE files
+.env
+.ssh/
+*.key
+*.pem
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

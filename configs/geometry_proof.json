@@ -1,0 +1,10 @@
+{
+  "image_count": 49857,
+  "directory_sha256": "f6ffaabf6f9695e3ebc0e70e01f36c2a47898f0c16229e5026bc3b089c286549",
+  "all_dimensions": [
+    500,
+    500
+  ],
+  "evidence": "All image headers checked; real-image transform equality checked separately.",
+  "predict_sha256": "454ffe563dcb0559c75b1020e2cf44f542b82d5c201e24ad0929ebf7c6b1d2ce"
+}

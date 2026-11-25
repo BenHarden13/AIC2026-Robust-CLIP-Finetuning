@@ -1,0 +1,6 @@
+# Install matching CUDA PyTorch first, e.g.:
+#   pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu118
+torch==2.6.0
+torchvision==0.21.0
+numpy==1.26.4
+Pillow==10.4.0
