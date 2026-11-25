@@ -57,37 +57,9 @@ All final submissions strictly enforce: **single student checkpoint (`inference_
 
 ## 🧩 End-to-End Architecture (Semifinal National 2nd Single-Model System)
 
-```mermaid
-flowchart LR
-    subgraph S1["Stage 1 · Offline Multi-Teacher Soft Targets (Training-Only, Zero Inference Overhead)"]
-        direction TB
-        D0["Official Train Set<br/>90,197 imgs / 500 classes"] --> T5["5 Diverse Same-Origin Teachers<br/>sf-sam / seed2026 / ep12<br/>cropmin60 / gen1-enskd"]
-        T5 --> TV["4 Center-View Average<br/>448/512 × flip · LoRA×0.81"]
-        TV --> SOFT["gen2_soft.pt<br/>90,197 × 500 Soft Targets"]
-    end
-
-    subgraph S2["Stage 2 · Single-Student Robust Fine-Tuning (Official CLIP ViT-B/32 Init)"]
-        direction TB
-        AUG["SafeAug (BICUBIC + CLIP Mean Fill)<br/>Early-Crop Curriculum (ep8–14: 0.7 → 0.9)<br/>384 / 448 / 512 Multi-Scale"] --> BB["Hybrid CLIP ViT-B/32 Adaptation<br/>Q/K/V/O + MLP LoRA (r=16, α=32)<br/>Tune-LN + Unfreeze Last 4 Blocks (lr×0.1)"]
-        BB --> HEAD["Last-4 CLS Fusion<br/>Sub-Center CosFace (K=3, s=30, m=0.3)<br/>Class Prototype Init (+1.31pp)"]
-        HEAD --> LOSS["Margin-Decoupled Joint Objective<br/>Hard (margin): 0.25·CE + 0.25·GCE<br/>Soft (plain): 0.50·TeacherCE"]
-        SOFT --> LOSS
-        LOSS --> OPT["SAM (ρ=0.05) + Cosine LR<br/>Rolling Last-6-Epoch SWAD (336 snapshots)"]
-    end
-
-    subgraph S3["Stage 3 · Compliant Single-Model Inference & Bounded-Memory Post-Processing"]
-        direction TB
-        CKPT["Single Student model_swad<br/>(LoRA Delta ×0.81)"] --> TTA["23-View confwt² TTA<br/>ViewCache Dedup: 23 votes → 12 forwards<br/>(Max Float Diff = 0.0)"]
-        CKPT --> ZOOM["Detector-Free Saliency Zoom-in<br/>Last-Layer Patch L2 Norm · 0.75 crop"]
-        TTA --> FUSE["Fused Posteriors + Student Features"]
-        ZOOM --> FUSE
-        FUSE --> GRAPH["512-Row Chunked Exact Top-K Graph<br/>k=15 · τ=20 · α=0.45 · 2 iters"]
-        GRAPH --> SK["Sinkhorn Class Balancing<br/>30 iters · Uniform Prior (+1.25pp)"]
-        SK --> OUT["pred_results.csv<br/>49,857 Rows · Docker 0-Diff Verified"]
-    end
-
-    OPT --> CKPT
-```
+<p align="center">
+  <img src="assets/architecture-en.svg" alt="AIC 2026 Robust CLIP Fine-Tuning End-to-End Single-Model Architecture" width="100%" />
+</p>
 
 ---
 

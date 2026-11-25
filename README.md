@@ -59,37 +59,9 @@
 
 ## 🧩 端到端系统架构（半决赛国二单模型方案）
 
-```mermaid
-flowchart LR
-    subgraph S1["Stage 1 · 离线多教师软监督（仅训练期，推理零加载）"]
-        direction TB
-        D0["官方训练集<br/>90,197 图 / 500 类"] --> T5["5 个同源多样化教师<br/>sf-sam / seed2026 / ep12<br/>cropmin60 / gen1-enskd"]
-        T5 --> TV["4 中心视图平均<br/>448/512 × 翻转 · LoRA×0.81"]
-        TV --> SOFT["gen2_soft.pt<br/>90,197 × 500 软标签缓存"]
-    end
-
-    subgraph S2["Stage 2 · 单学生鲁棒微调（从官方 CLIP ViT-B/32 起步）"]
-        direction TB
-        AUG["SafeAug (BICUBIC + CLIP 均值填充)<br/>Early-Crop 课程 (ep8–14: 0.7 → 0.9)<br/>384 / 448 / 512 多尺度"] --> BB["CLIP ViT-B/32 混合适配<br/>Q/K/V/O + MLP LoRA (r=16, α=32)<br/>Tune-LN + 解冻末 4 Block (lr×0.1)"]
-        BB --> HEAD["末 4 层 CLS 融合<br/>Sub-Center CosFace (K=3, s=30, m=0.3)<br/>类原型初始化 (+1.31pp)"]
-        HEAD --> LOSS["Margin 解耦联合损失<br/>硬分支(带 margin): 0.25·CE + 0.25·GCE<br/>软分支(无 margin): 0.50·TeacherCE"]
-        SOFT --> LOSS
-        LOSS --> OPT["SAM (ρ=0.05) + Cosine LR<br/>末 6 轮滚动密集平均 Rolling SWAD"]
-    end
-
-    subgraph S3["Stage 3 · 严格单模型推理与低内存转导后处理"]
-        direction TB
-        CKPT["唯一学生权重 model_swad<br/>(推理期 LoRA 增量 ×0.81)"] --> TTA["23 视图 confwt² 加权 TTA<br/>ViewCache 几何去重: 23 票 → 12 次前向<br/>(最大浮点误差 = 0.0)"]
-        CKPT --> ZOOM["无检测器显著性 Zoom-in<br/>末层 Patch L2 范数定位 · 0.75 窗口"]
-        TTA --> FUSE["融合后验 + 学生特征"]
-        ZOOM --> FUSE
-        FUSE --> GRAPH["512 行分块精确 Top-K 图传播<br/>k=15 · τ=20 · α=0.45 · 2 轮"]
-        GRAPH --> SK["Sinkhorn 类别均衡最优传输<br/>30 步 · 官方均匀先验 (+1.25pp)"]
-        SK --> OUT["pred_results.csv<br/>49,857 行 · Docker 0 差异验收"]
-    end
-
-    OPT --> CKPT
-```
+<p align="center">
+  <img src="assets/architecture-zh.svg" alt="AIC 2026 噪声标签细粒度鲁棒微调端到端单模型架构图" width="100%" />
+</p>
 
 ---
 
